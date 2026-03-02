@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SchoolBus Tracker - Real-Time School Bus Tracking</title>
+    <meta name="description"
+        content="Track your school bus in real-time. Register once, track always. Get notifications when the bus reaches your stop.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- ============ VIEW 0: LOGIN PAGE ============ -->
+    <section id="view-login" class="view active">
+        <div class="hero-bg">
+            <div class="hero-overlay"></div>
+            <div class="floating-bus bus-1">🚌</div>
+            <div class="floating-bus bus-2">🚌</div>
+            <div class="floating-bus bus-3">🚌</div>
+        </div>
+        <div class="container">
+            <header class="hero-header">
+                <div class="logo">
+                    <span class="logo-icon">🚌</span>
+                    <span class="logo-text">SchoolBus<span class="logo-accent">Tracker</span></span>
+                </div>
+                <h1>Track Your School Bus<br><span class="gradient-text">In Real-Time</span></h1>
+                <p class="subtitle">Safe, reliable, and always on time. Login with your phone number to start tracking.
+                </p>
+            </header>
+
+            <div class="login-card">
+                <div class="login-header">
+                    <div class="login-icon">🔐</div>
+                    <h2>Login / Sign Up</h2>
+                    <p class="login-desc">Enter your phone number or email to continue. If you're new, you'll be asked
+                        to register.</p>
+                </div>
+                <form id="login-form">
+                    <div class="login-tabs">
+                        <button type="button" class="login-tab active" data-tab="phone" id="tab-phone">📱 Phone</button>
+                        <button type="button" class="login-tab" data-tab="email" id="tab-email">✉️ Email</button>
+                    </div>
+                    <div class="form-group" id="phone-group">
+                        <label for="login-phone">Phone Number</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📱</span>
+                            <input type="tel" id="login-phone" placeholder="Enter your 10-digit phone number"
+                                pattern="[0-9]{10}" title="Please enter a valid 10-digit phone number"
+                                autocomplete="tel">
+                        </div>
+                    </div>
+                    <div class="form-group" id="email-group" style="display:none;">
+                        <label for="login-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">✉️</span>
+                            <input type="email" id="login-email" placeholder="Enter your email address"
+                                autocomplete="email">
+                        </div>
+                        <div class="login-divider">
+                            <span>or</span>
+                        </div>
+                        <button type="button" class="btn-google" id="btn-google-login">
+                            <svg viewBox="0 0 24 24" width="20" height="20">
+                                <path
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+                                    fill="#4285F4" />
+                                <path
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                    fill="#34A853" />
+                                <path
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                    fill="#FBBC05" />
+                                <path
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                    fill="#EA4335" />
+                            </svg>
+                            <span>Continue with Google</span>
+                        </button>
+                    </div>
+                    <button type="submit" class="btn-login" id="btn-login">
+                        <span class="btn-text">Continue</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </form>
+                <p class="login-footer">Your data is saved locally on this device.</p>
+                <div class="admin-login-link">
+                    <button type="button" class="btn-admin-login" id="btn-admin-login">🏫 School Admin Login</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ VIEW 0.5: DISTRICT SELECTION ============ -->
+    <section id="view-district" class="view">
+        <div class="hero-bg">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="container">
+            <button class="back-btn" id="back-to-login">
+                <span>←</span> Back to Login
+            </button>
+            <header class="hero-header hero-header-sm">
+                <h2>Select Your <span class="gradient-text">District</span></h2>
+                <p class="subtitle">Choose your district in Assam to find schools near you.</p>
+            </header>
+
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="district-search" placeholder="Search for your district..." autocomplete="off">
+            </div>
+
+            <div id="district-grid" class="district-grid">
+                <!-- Districts injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ VIEW 1: SCHOOL SELECTION ============ -->
+    <section id="view-school" class="view">
+        <div class="hero-bg">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="container">
+            <button class="back-btn" id="back-to-districts">
+                <span>←</span> Back to Districts
+            </button>
+            <header class="hero-header hero-header-sm">
+                <h2>Select Your School</h2>
+                <p class="subtitle" id="district-school-subtitle">Choose your school to see available buses.</p>
+            </header>
+
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="school-search" placeholder="Search for your school..." autocomplete="off">
+            </div>
+
+            <div id="school-grid" class="school-grid">
+                <!-- Schools injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ VIEW 2: BUS SELECTION ============ -->
+    <section id="view-buses" class="view">
+        <div class="container">
+            <button class="back-btn" id="back-to-schools">
+                <span>←</span> Back to Schools
+            </button>
+            <header class="section-header">
+                <h2>Available Buses</h2>
+                <p id="selected-school-name" class="subtitle"></p>
+            </header>
+            <div id="bus-list" class="bus-list">
+                <!-- Buses injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ VIEW 3: REGISTRATION ============ -->
+    <section id="view-register" class="view">
+        <div class="container">
+            <button class="back-btn" id="back-to-buses">
+                <span>←</span> Back to Buses
+            </button>
+            <div class="register-card">
+                <div class="register-header">
+                    <div class="register-icon">📋</div>
+                    <h2>Complete Registration</h2>
+                    <p id="register-bus-name" class="subtitle"></p>
+                    <p class="register-phone-info" id="register-phone-info"></p>
+                </div>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="student-name">Full Name</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="student-name" placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-class">Class / Grade</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🎓</span>
+                            <select id="student-class" required>
+                                <option value="">Select your class</option>
+                                <option value="1">Class 1</option>
+                                <option value="2">Class 2</option>
+                                <option value="3">Class 3</option>
+                                <option value="4">Class 4</option>
+                                <option value="5">Class 5</option>
+                                <option value="6">Class 6</option>
+                                <option value="7">Class 7</option>
+                                <option value="8">Class 8</option>
+                                <option value="9">Class 9</option>
+                                <option value="10">Class 10</option>
+                                <option value="11">Class 11</option>
+                                <option value="12">Class 12</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-stop">Your Bus Stop</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📍</span>
+                            <select id="student-stop" required>
+                                <option value="">Select your stop</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Face Capture -->
+                    <div class="face-capture-section">
+                        <label>📷 Face Registration <span class="required-tag">Required</span></label>
+                        <p class="face-capture-desc">Take a clear photo of the student's face. This will be used for
+                            automatic attendance detection on the bus.</p>
+                        <div class="face-capture-box" id="face-capture-box">
+                            <video id="reg-camera-feed" autoplay playsinline muted></video>
+                            <img id="reg-captured-photo" class="captured-photo" style="display:none;"
+                                alt="Captured face">
+                            <canvas id="reg-canvas" style="display:none;"></canvas>
+                            <div class="face-guide">
+                                <div class="face-oval"></div>
+                                <p class="face-guide-text" id="face-guide-text">Position face inside the oval</p>
+                            </div>
+                        </div>
+                        <div class="face-capture-actions">
+                            <button type="button" class="btn-capture" id="btn-capture-face">📸 Capture Photo</button>
+                            <button type="button" class="btn-retake" id="btn-retake-face" style="display:none;">🔄
+                                Retake</button>
+                        </div>
+                        <input type="hidden" id="reg-face-data" value="">
+                    </div>
+
+                    <button type="submit" class="btn-register" id="btn-register">
+                        <span class="btn-text">Register & Start Tracking</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ VIEW 4: TRACKING DASHBOARD ============ -->
+    <section id="view-dashboard" class="view">
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="dashboard-sidebar">
+                <div class="sidebar-header">
+                    <div class="logo logo-small">
+                        <span class="logo-icon">🚌</span>
+                        <span class="logo-text">SchoolBus<span class="logo-accent">Tracker</span></span>
+                    </div>
+                </div>
+
+                <div class="student-info-card">
+                    <div class="student-avatar" id="student-avatar">S</div>
+                    <div class="student-details">
+                        <h3 id="dash-student-name">Student Name</h3>
+                        <p id="dash-student-phone">Phone</p>
+                    </div>
+                </div>
+
+                <div class="bus-info-card">
+                    <div class="bus-info-header">
+                        <span class="bus-badge" id="dash-bus-number">Bus</span>
+                        <span class="bus-status" id="dash-bus-status">● En Route</span>
+                    </div>
+                    <p class="bus-route" id="dash-bus-route">Route Info</p>
+                    <div class="bus-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">School</span>
+                            <span class="meta-value" id="dash-school-name">School Name</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Class</span>
+                            <span class="meta-value" id="dash-student-class">Class</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Your Stop</span>
+                            <span class="meta-value" id="dash-student-stop">Stop Name</span>
+                            <button class="btn-change-stop" id="btn-change-stop" title="Change your stop">✏️
+                                Change</button>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">ETA</span>
+                            <span class="meta-value eta-value" id="dash-eta">Calculating...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stops-timeline" id="stops-timeline">
+                    <h4>Route Stops</h4>
+                    <!-- Stops injected by JS -->
+                </div>
+
+                <!-- Attendance Section -->
+                <div class="attendance-section">
+                    <div class="attendance-header">
+                        <h4>📷 Bus Attendance</h4>
+                        <button class="btn-open-camera" id="btn-open-camera" title="Open attendance camera">📷
+                            Scan</button>
+                    </div>
+                    <div class="attendance-summary" id="attendance-summary">
+                        <div class="att-stat">
+                            <span class="att-count" id="att-present">0</span>
+                            <span class="att-label">Present</span>
+                        </div>
+                        <div class="att-stat">
+                            <span class="att-count" id="att-absent">0</span>
+                            <span class="att-label">Absent</span>
+                        </div>
+                        <div class="att-stat">
+                            <span class="att-count" id="att-total">0</span>
+                            <span class="att-label">Total</span>
+                        </div>
+                    </div>
+                    <!-- Parent: My child's status -->
+                    <div class="my-child-status" id="my-child-status" style="display:none;">
+                        <div class="child-status-badge" id="child-status-badge">⏳ Waiting</div>
+                        <p class="child-status-text" id="child-status-text">Your child's attendance will be updated when
+                            scanned.</p>
+                    </div>
+                </div>
+
+                <!-- Admin Panel Button (only visible for admin) -->
+                <button class="btn-admin-panel" id="btn-admin-panel" style="display:none;">
+                    🏫 Admin Panel — View All Attendance
+                </button>
+
+                <div class="dashboard-nav-buttons">
+                    <button class="btn-dash-nav" id="btn-back-login">
+                        <span>←</span> Back to Login
+                    </button>
+                    <button class="btn-dash-nav btn-dash-nav-danger" id="btn-logout">
+                        <span>🚪</span> Logout
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Change Stop Modal -->
+            <div class="modal-overlay" id="change-stop-modal" style="display:none;">
+                <div class="modal-card">
+                    <div class="modal-header">
+                        <h3>📍 Change Your Stop</h3>
+                        <button class="modal-close" id="modal-close-stop">&times;</button>
+                    </div>
+                    <p class="modal-desc">Select your new bus stop from the route.</p>
+                    <div class="modal-stop-list" id="modal-stop-list">
+                        <!-- Stops injected by JS -->
+                    </div>
+                    <button class="btn-save-stop" id="btn-save-stop">💾 Save Changes</button>
+                </div>
+            </div>
+
+            <!-- Camera Attendance Modal -->
+            <div class="modal-overlay" id="camera-modal" style="display:none;">
+                <div class="modal-card modal-card-lg">
+                    <div class="modal-header">
+                        <h3>📷 Student Attendance Scanner</h3>
+                        <button class="modal-close" id="modal-close-camera">&times;</button>
+                    </div>
+                    <p class="modal-desc">Camera will detect students boarding the bus. You can also manually mark
+                        attendance below.</p>
+                    <div class="camera-container">
+                        <video id="camera-feed" autoplay playsinline muted></video>
+                        <div class="camera-overlay">
+                            <div class="scan-frame"></div>
+                            <div class="scan-line"></div>
+                            <p class="scan-text" id="scan-text">Scanning for students...</p>
+                        </div>
+                    </div>
+                    <div class="camera-student-list" id="camera-student-list">
+                        <!-- Student attendance items injected by JS -->
+                    </div>
+                    <div class="camera-actions">
+                        <button class="btn-mark-all" id="btn-mark-all-present">✅ Mark All Present</button>
+                        <button class="btn-mark-all btn-mark-all-absent" id="btn-mark-all-absent">❌ Mark All
+                            Absent</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Panel Modal -->
+            <div class="modal-overlay" id="admin-panel-modal" style="display:none;">
+                <div class="modal-card modal-card-xl">
+                    <div class="modal-header">
+                        <h3>🏫 School Admin — Attendance Records</h3>
+                        <button class="modal-close" id="modal-close-admin">&times;</button>
+                    </div>
+                    <p class="modal-desc">Complete attendance records for all registered students. Only accessible by
+                        authorized school officials.</p>
+                    <div class="admin-filters">
+                        <select id="admin-bus-filter" class="admin-select">
+                            <option value="all">All Buses</option>
+                        </select>
+                        <input type="date" id="admin-date-filter" class="admin-input">
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table" id="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Phone/Email</th>
+                                    <th>Bus</th>
+                                    <th>Stop</th>
+                                    <th>Status</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body">
+                                <!-- Records injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="admin-summary" id="admin-summary"></div>
+                </div>
+            </div>
+
+            <!-- Map -->
+            <main class="dashboard-map">
+                <div id="map"></div>
+                <div class="map-overlay-info">
+                    <div class="speed-indicator">
+                        <span class="speed-value" id="bus-speed">30</span>
+                        <span class="speed-unit">km/h</span>
+                    </div>
+                    <div class="next-stop-indicator">
+                        <span class="next-label">Next Stop</span>
+                        <span class="next-value" id="next-stop-name">—</span>
+                    </div>
+                </div>
+                <div class="map-controls-overlay">
+                    <button class="map-ctrl-btn" id="btn-focus-route" title="Focus on my bus route">
+                        <span>🎯</span> My Route
+                    </button>
+                    <button class="map-ctrl-btn" id="btn-show-all" title="Show all of Assam">
+                        <span>🗺️</span> Show All
+                    </button>
+                </div>
+                <div class="map-legend">
+                    <div class="legend-title">Map Legend</div>
+                    <div class="legend-item">
+                        <span class="legend-dot"
+                            style="background: linear-gradient(135deg, #fbbf24, #f59e0b); width: 16px; height: 16px;">🚌</span>
+                        <span>Active Bus</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #6366f1; border-color: #a5b4fc;"></span>
+                        <span>Your Route Stops</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #f43f5e; border-color: #fda4af;"></span>
+                        <span>Your Stop</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background: #10b981; border-color: #a7f3d0;">🏫</span>
+                        <span>Schools</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot legend-dot-sm" style="background: #94a3b8;"></span>
+                        <span>Other Stops</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script src="school-generator.js"></script>
+</body>
+
+</html>
